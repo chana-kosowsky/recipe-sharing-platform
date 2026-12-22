@@ -4,6 +4,18 @@ A full-stack recipe sharing platform with an Angular front end and a Flask back 
 
 The user interface is Hebrew-first and uses an RTL layout.
 
+## Screenshots
+
+![Home page](docs/screenshots/home.jpg)
+
+| Recipe collection | Search by ingredients |
+| --- | --- |
+| ![Recipe collection with filters](docs/screenshots/recipes.jpg) | ![Search results with match percentages](docs/screenshots/search.jpg) |
+
+| Recipe page | AI chef: lactose-free version |
+| --- | --- |
+| ![Recipe page with ingredients, steps and image effects](docs/screenshots/recipe.jpg) | ![AI chef panel with an adapted recipe](docs/screenshots/ai-chef.jpg) |
+
 ## Tech stack
 
 - Front end: Angular 19, TypeScript, RxJS, HTML/CSS, Tailwind CSS
@@ -222,8 +234,6 @@ This is intended for development and demos only.
 - The cookie is set with `secure=False` in development, which matches the local HTTP setup.
 - `SECRET_KEY` has no default value: the server refuses to start if it is missing from `.env`.
 - AI endpoints are unauthenticated in this demo; add authentication or rate limiting before public deployment.
-
-<!-- Screenshot: add a file at docs/screenshot.png -->
 
 ## Author
 
