@@ -9,11 +9,11 @@
 .chef-fab--open i       { @apply text-lg; }
 
 /* ===== רקע כהה ===== */
-.chef-backdrop          { @apply fixed inset-0 z-30 bg-black/40 backdrop-blur-sm;
+.chef-backdrop          { @apply fixed inset-0 z-[55] bg-black/40 backdrop-blur-sm;
                           animation: fadeIn 0.2s ease-out; }
 
 /* ===== מגירה צידית ===== */
-.chef-panel             { @apply fixed inset-y-0 end-0 z-40 w-full max-w-lg bg-white shadow-2xl flex flex-col;
+.chef-panel             { @apply fixed inset-y-0 end-0 z-[60] w-full max-w-lg bg-white shadow-2xl flex flex-col;
                           transform: translateX(-100%); transition: transform 0.3s ease-out; }
 .chef-panel--open       { transform: translateX(0); }
 
