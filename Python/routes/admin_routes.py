@@ -9,6 +9,7 @@ admin_user_id שמגיע בגוף הבקשה (לא בטוח - כל אחד יכו
 from flask import Blueprint, jsonify
 from models import db, User
 from utils.auth import admin_required
+from utils.errors import server_error
 
 # Blueprint נפרד לכל ענייני הניהול
 admin_bp = Blueprint('admin_bp', __name__)
@@ -30,8 +31,8 @@ def get_pending_users(current_user):
             'count': len(users_list)
         }), 200
 
-    except Exception as e:
-        return jsonify({'error': f'שגיאה בשליפת משתמשים: {str(e)}'}), 500
+    except Exception:
+        return server_error('לא הצלחנו לטעון את רשימת המשתמשים. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -57,9 +58,9 @@ def approve_user(current_user, user_id):
             'user': user.to_dict()
         }), 200
 
-    except Exception as e:
+    except Exception:
         db.session.rollback()
-        return jsonify({'error': f'שגיאה באישור משתמש: {str(e)}'}), 500
+        return server_error('לא הצלחנו לאשר את המשתמש. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -83,6 +84,6 @@ def reject_user(current_user, user_id):
             'message': f'הבקשה של {user.username} נדחתה'
         }), 200
 
-    except Exception as e:
+    except Exception:
         db.session.rollback()
-        return jsonify({'error': f'שגיאה בדחיית בקשה: {str(e)}'}), 500
+        return server_error('לא הצלחנו לדחות את הבקשה. נסו שוב מאוחר יותר.')

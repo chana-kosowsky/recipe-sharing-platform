@@ -11,31 +11,33 @@ routes/ai_routes.py - שף AI (Gemini)
 
 import os
 import json
-from flask import Blueprint, request, jsonify
-import google.generativeai as genai
+from flask import Blueprint, request, jsonify, current_app
+from google import genai
+from google.genai import types
 from models import Recipe
+from utils.errors import server_error
+
+# הודעה ידידותית למשתמש כשהשף לא זמין (הפרטים הטכניים נרשמים בטרמינל של השרת)
+AI_UNAVAILABLE = 'השף לא זמין כרגע. נסו שוב בעוד כמה דקות.'
 
 ai_bp = Blueprint('ai_bp', __name__)
 
 # שם המודל - ניתן לעקוף עם משתנה סביבה GEMINI_MODEL
-# gemini-2.0-flash = מודל עיקרי, מהיר וזול, תמיכה טובה בעברית
-# חלופות: gemini-1.5-flash, gemini-1.5-pro (איכות גבוהה יותר, יקר יותר)
-MODEL_NAME = os.environ.get('GEMINI_MODEL', 'gemini-2.0-flash')
+MODEL_NAME = os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite')
 
-# האם כבר קונפגר את ה-SDK (עושים את זה פעם אחת)
-_configured = False
+# לקוח Gemini - נוצר פעם אחת, בפעם הראשונה שצריך
+_client = None
 
 
-def _ensure_configured():
-    """מוודא שה-SDK של Gemini מקונפג עם המפתח, בפעם הראשונה שצריך."""
-    global _configured
-    if not _configured:
+def _get_client():
+    """מחזיר לקוח Gemini מוכן לשימוש (יוצר אותו בפעם הראשונה)."""
+    global _client
+    if _client is None:
         api_key = os.environ.get('GEMINI_API_KEY')
         if not api_key:
             raise RuntimeError('GEMINI_API_KEY חסר או לא הוגדר ב-.env')
-        # שינוי: הוספת transport='rest' כדי לעקוף את בעיות ה-gRPC של נטפרי
-        genai.configure(api_key=api_key, transport='rest')
-        _configured = True
+        _client = genai.Client(api_key=api_key)
+    return _client
 
 
 
@@ -69,7 +71,7 @@ def _history_to_gemini(history):
             continue
         text = (h.get('text') or '').strip()
         if text:
-            converted.append({'role': role, 'parts': [text]})
+            converted.append(types.Content(role=role, parts=[types.Part(text=text)]))
     return converted
 
 
@@ -118,19 +120,18 @@ def ai_chat():
             "---"
         )
 
-        _ensure_configured()
-
-        model = genai.GenerativeModel(
-            model_name=MODEL_NAME,
-            system_instruction=system_instruction,
-            generation_config={
-                'temperature': 0.7,
-                'max_output_tokens': 1024,
-            }
-        )
+        client = _get_client()
 
         # בניית היסטוריית הצ'אט (בלי ההודעה האחרונה) ואז שליחת ההודעה החדשה
-        chat = model.start_chat(history=_history_to_gemini(history))
+        chat = client.chats.create(
+            model=MODEL_NAME,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                temperature=0.7,
+                max_output_tokens=1024,
+            ),
+            history=_history_to_gemini(history),
+        )
         response = chat.send_message(message)
 
         reply_text = (response.text or '').strip()
@@ -139,10 +140,8 @@ def ai_chat():
 
         return jsonify({'reply': reply_text}), 200
 
-    except RuntimeError as e:
-        return jsonify({'error': str(e)}), 500
-    except Exception as e:
-        return jsonify({'error': f'שגיאה בקריאה ל-AI: {str(e)}'}), 500
+    except Exception:
+        return server_error(AI_UNAVAILABLE)
 
 
 # ===================================
@@ -189,7 +188,6 @@ ADAPTATION_LABELS = {
 
 @ai_bp.route('/ai/adapt', methods=['POST'])
 def ai_adapt():
-    print("im in")
     """
     מקבל: { recipe_id, adaptation: 'vegan'|'gluten_free'|'lactose_free'|'half'|'double' }
     מחזיר: { adapted_recipe: {...}, adaptation, label }
@@ -242,27 +240,27 @@ def ai_adapt():
             "}"
         )
 
-        _ensure_configured()
+        client = _get_client()
 
-        model = genai.GenerativeModel(
-            model_name=MODEL_NAME,
-            system_instruction=system_message,
-            generation_config={
-                'temperature': 0.5,
-                'max_output_tokens': 2048,
-                'response_mime_type': 'application/json',
-            }
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=user_message,
+            config=types.GenerateContentConfig(
+                system_instruction=system_message,
+                temperature=0.5,
+                max_output_tokens=2048,
+                response_mime_type='application/json',
+            ),
         )
-
-        response = model.generate_content(user_message)
         raw_text = (response.text or '').strip()
 
         try:
             adapted = json.loads(raw_text)
         except json.JSONDecodeError:
+            # התשובה הגולמית נרשמת רק בטרמינל של השרת, לצורך דיבוג
+            current_app.logger.warning('AI returned invalid JSON: %s', raw_text[:500])
             return jsonify({
-                'error': 'AI החזיר תגובה לא תקינה. אפשר לנסות שוב.',
-                'raw': raw_text[:500]
+                'error': 'לא הצלחנו להתאים את המתכון הפעם. נסו שוב.'
             }), 500
 
         return jsonify({
@@ -271,7 +269,5 @@ def ai_adapt():
             'label': ADAPTATION_LABELS[adaptation]
         }), 200
 
-    except RuntimeError as e:
-        return jsonify({'error': str(e)}), 500
-    except Exception as e:
-        return jsonify({'error': f'שגיאה בקריאה ל-AI: {str(e)}'}), 500
+    except Exception:
+        return server_error(AI_UNAVAILABLE)

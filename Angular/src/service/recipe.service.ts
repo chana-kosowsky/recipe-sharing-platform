@@ -29,10 +29,7 @@ createRecipe(formData: FormData): Observable<any> {
 // ניתוב לתמונות
 getImageUrl(userId: number | undefined, filename: string | undefined | null): string {
   if (!userId || !filename) return '';
-  let x=`${this.baseUrl}/api/uploads/${userId}/${filename}`
-  console.log('my pic',x)
   return `${this.baseUrl}/api/uploads/user_${userId}/${filename}`;
-
 }
 
  // חיפוש מתכונים לפי רכיבים

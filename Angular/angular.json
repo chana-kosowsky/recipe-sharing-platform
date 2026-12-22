@@ -13,7 +13,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/new-angular-project",
+            "outputPath": "dist/recipe-sharing-platform",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [

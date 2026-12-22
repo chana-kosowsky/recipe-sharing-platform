@@ -279,7 +279,6 @@ formData.append('category', this.category.value);
     // שליחה לשרת
     this.recipeService.createRecipe(formData).subscribe({
       next: (response: any) => {
-        console.log('📦 תגובה מהשרת:', response);
         this.successMessage = 'המתכון נוסף בהצלחה! 🎉';
         this.isLoading = false;
         

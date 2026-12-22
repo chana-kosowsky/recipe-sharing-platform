@@ -9,7 +9,7 @@ The user interface is Hebrew-first and uses an RTL layout.
 - Front end: Angular 19, TypeScript, RxJS, HTML/CSS, Tailwind CSS
 - Back end: Python, Flask 3.1, Flask-SQLAlchemy, SQLite
 - Authentication: JWT in HTTP-only cookies
-- AI: Google Gemini via `google.generativeai`
+- AI: Google Gemini via the `google-genai` SDK
 - Image processing: Pillow
 - Environment loading: `python-dotenv`
 
@@ -114,7 +114,6 @@ Flask API (localhost:5000)
 │   ├── .gitignore
 │   ├── .env.example
 │   ├── app.py
-│   ├── cacert.pem
 │   ├── config.py
 │   ├── requirements.txt
 │   ├── seed.py
@@ -178,11 +177,11 @@ The front end runs on http://localhost:4200.
 
 The application reads these environment variables:
 
-- `SECRET_KEY`: JWT signing key
+- `SECRET_KEY` (required): JWT signing key. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`
 - `GEMINI_API_KEY`: Google Gemini API key
-- `GEMINI_MODEL`: Gemini model name; default is `gemini-2.0-flash`
-
-The app also sets `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, and `GRPC_DEFAULT_SSL_ROOTS_FILE_PATH` in `Python/app.py` for a local certificate workaround.
+- `GEMINI_MODEL`: Gemini model name; default is `gemini-3.5-flash-lite`
+- `FLASK_DEBUG` (optional): set to `1` for local development (auto-reload and debugger). Never enable on a public server.
+- `CA_BUNDLE_PATH` (optional): path to a custom CA bundle, only needed on networks with TLS inspection (e.g. content filters). When set, `Python/app.py` uses it for all outgoing HTTPS requests. Leave unset otherwise.
 
 ### Database creation
 
@@ -221,7 +220,7 @@ This is intended for development and demos only.
 - API routes use `@token_required` and `@admin_required` decorators to enforce authentication and admin access.
 - CORS is configured to allow `http://localhost:4200` only.
 - The cookie is set with `secure=False` in development, which matches the local HTTP setup.
-- The project includes a fallback development secret key in `Python/config.py` if `SECRET_KEY` is missing.
+- `SECRET_KEY` has no default value: the server refuses to start if it is missing from `.env`.
 - AI endpoints are unauthenticated in this demo; add authentication or rate limiting before public deployment.
 
 <!-- Screenshot: add a file at docs/screenshot.png -->

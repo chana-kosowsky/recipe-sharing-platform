@@ -11,6 +11,7 @@ from flask import Blueprint, request, jsonify, current_app
 from models import db, Recipe, IngredientEntry, Rating
 from utils.auth import token_required, admin_required
 from utils.image_processing import save_recipe_image, delete_recipe_images, allowed_file, get_file_size
+from utils.errors import server_error
 import json
 
 # יצירת Blueprint
@@ -36,8 +37,8 @@ def get_recipes():
             'count': len(recipes_list)
         }), 200
 
-    except Exception as e:
-        return jsonify({'error': f'שגיאה בשליפת מתכונים: {str(e)}'}), 500
+    except Exception:
+        return server_error('לא הצלחנו לטעון את המתכונים. נסו שוב מאוחר יותר.')
 
 
 @recipe_bp.route('/recipes/<int:id>', methods=['GET'])
@@ -55,8 +56,8 @@ def get_recipe(id):
             'recipe': recipe.to_dict()
         }), 200
 
-    except Exception as e:
-        return jsonify({'error': f'שגיאה בשליפת המתכון: {str(e)}'}), 500
+    except Exception:
+        return server_error('לא הצלחנו לטעון את המתכון. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -233,11 +234,10 @@ def create_recipe(current_user):
                 'ingredients_added': ingredients_added
             }), 201
 
-    except Exception as e:
+    except Exception:
         #  אם יש שגיאה - בטל הכל!
         db.session.rollback()
-        print(f"❌ שגיאה ביצירת מתכון: {e}")
-        return jsonify({'error': f'שגיאה ביצירת מתכון: {str(e)}'}), 500
+        return server_error('לא הצלחנו לשמור את המתכון. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -288,10 +288,9 @@ def delete_recipe(current_user, recipe_id):
             'deleted_images_count': deleted_images_count
              }), 200
 
-    except Exception as e:
+    except Exception:
         db.session.rollback()
-        print(f"❌ שגיאה במחיקת מתכון: {e}")
-        return jsonify({'error': f'שגיאה במחיקת המתכון: {str(e)}'}), 500
+        return server_error('לא הצלחנו למחוק את המתכון. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -388,10 +387,9 @@ def search_recipes_by_ingredients():
             'search_query': user_ingredients  # רשימת הרכיבים שהמשתמש הזין
         }), 200
     # טיפול בשגיאות לא צפויות (למניעת קריסת השרת)
-    except Exception as e:
-        print(f"❌ שגיאה בחיפוש מתכונים: {e}")
+    except Exception:
         # החזרת הודעת שגיאה עם קוד 500 (שגיאת שרת פנימית)
-        return jsonify({'error': f'שגיאה בחיפוש: {str(e)}'}), 500
+        return server_error('החיפוש נכשל. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -478,10 +476,9 @@ def rate_recipe(current_user, recipe_id):
             'your_rating': rating_value
         }), 200
 
-    except Exception as e:
+    except Exception:
         db.session.rollback()
-        print(f"❌ שגיאה בשמירת דירוג: {e}")
-        return jsonify({'error': f'שגיאה: {str(e)}'}), 500
+        return server_error('לא הצלחנו לשמור את הדירוג. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -500,7 +497,7 @@ def get_user_rating(current_user, recipe_id):
 
         return jsonify({'rating': rating.rating if rating else None}), 200
 
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+    except Exception:
+        return server_error('לא הצלחנו לטעון את הדירוג שלך. נסו שוב מאוחר יותר.')
 
 

@@ -16,8 +16,9 @@ class Config:
 
     # ===================================
     # 🔐 הגדרות אבטחה - JWT (JSON Web Token)
-    # כאן אנחנו נופלים לערך ברירת מחדל לפיתוח בלבד.
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-me-in-production-12345'
+    # המפתח חייב להגיע מקובץ .env - אין ערך ברירת מחדל בקוד,
+    # כי מפתח שכתוב בקוד ציבורי מאפשר לכל אחד לזייף טוקנים.
+    SECRET_KEY = os.environ.get('SECRET_KEY')
 
     # JWT_ALGORITHM - האלגוריתם שאיתו חותמים את הטוקן.
     # HS256 = HMAC עם SHA-256, אלגוריתם סימטרי (אותו מפתח חותם ומאמת).
@@ -44,6 +45,11 @@ class Config:
         אתחול נוסף של האפליקציה.
         נקרא פעם אחת בעת יצירת האפליקציה.
         """
+        # בלי SECRET_KEY השרת לא עולה - עדיף לעצור עם הודעה ברורה מאשר לרוץ לא מאובטח
+        if not Config.SECRET_KEY:
+            raise RuntimeError(
+                'SECRET_KEY חסר. הגדירו אותו בקובץ .env (ראו .env.example)'
+            )
         #  צור את תיקיית instance (למסד נתונים)
         instance_folder = os.path.join(Config.BASE_DIR, 'instance')
         os.makedirs(instance_folder, exist_ok=True)  # ← חסר!

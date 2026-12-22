@@ -3,13 +3,12 @@ import { RecipeService } from '../../service/recipe.service';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { TypeBadgeComponent } from '../../shared/type-badge/type-badge.component';
 import { RecipeDataService } from '../../service/recipe-data.service';
 import { Recipe } from '../../interfaces/recipe';
 
 @Component({
   selector: 'app-recipe-list',
-  imports: [FormsModule, RouterModule,CommonModule,TypeBadgeComponent],
+  imports: [FormsModule, RouterModule, CommonModule],
   templateUrl: './recipe-list.component.html',
   styleUrl: './recipe-list.component.css',
   
@@ -62,7 +61,6 @@ errorMessage: string = '';    // הודעת שגיאה
 
          this.applyFiltersAndSort(); 
         this.isLoading = false;
-        console.log('✅ נטענו מתכונים:', this.allRecipes);
         
       },
       error: (err: any) => {
@@ -100,7 +98,6 @@ errorMessage: string = '';    // הודעת שגיאה
     // שלב 3: עדכון
     this.displayedRecipes = sorted;
     
-    console.log(`🎯 מוצגים: ${this.displayedRecipes.length}/${this.allRecipes.length}`);
   }
   
     

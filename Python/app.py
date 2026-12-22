@@ -8,39 +8,19 @@ app.py - קובץ השרת הראשי
 # כך ש-config.py ושאר המודולים יוכלו לקרוא ל-os.environ.get(...) ולקבל את הערכים.
 from dotenv import load_dotenv
 load_dotenv()
-# ========================================================
-# הגדרת תעודות האבטחה של נטפרי - שימוש בקובץ המקומי של הפרויקט
-# ========================================================
-# ========================================================
-# הגדרת תעודות האבטחה של נטפרי - פתרון מקיף וסופי
-# ========================================================
 import os
-import shutil
 import certifi
 
-# מיקום קובץ ה-cacert.pem שערכת ונמצא בפרויקט שלך
-base_dir = os.path.dirname(os.path.abspath(__file__))
-local_cert_path = os.path.join(base_dir, 'cacert.pem')
+# תעודת אבטחה מותאמת (אופציונלי) - לרשתות עם סינון תוכן כמו נטפרי.
+# מפעילים על ידי הגדרת CA_BUNDLE_PATH בקובץ .env. בלי ההגדרה הזו - לא קורה כלום.
+ca_bundle = os.environ.get('CA_BUNDLE_PATH')
+if ca_bundle:
+    os.environ['SSL_CERT_FILE'] = ca_bundle
+    os.environ['REQUESTS_CA_BUNDLE'] = ca_bundle
+    os.environ['GRPC_DEFAULT_SSL_ROOTS_FILE_PATH'] = ca_bundle
+    # ספריות של גוגל פונות ישירות ל-certifi ומתעלמות ממשתני הסביבה
+    certifi.where = lambda: ca_bundle
 
-# נתיב נקי מרווחים בתוך תיקייה ציבורית ב-Windows
-clean_cert_path = r"C:\Users\Public\cacert_netfree.pem"
-
-try:
-    # העתקת הקובץ המתוקן שלך לתיקייה הציבורית
-    shutil.copy(local_cert_path, clean_cert_path)
-    final_cert = clean_cert_path
-except Exception:
-    final_cert = local_cert_path
-
-# 1. חיווט משתני הסביבה עבור ספריות סטנדרטיות ו-gRPC
-os.environ['SSL_CERT_FILE'] = final_cert
-os.environ['REQUESTS_CA_BUNDLE'] = final_cert
-os.environ['GRPC_DEFAULT_SSL_ROOTS_FILE_PATH'] = final_cert
-
-# 2. דריסת פונקציית certifi.where - קריטי עבור ספריות גוגל שעוקפות את משתני הסביבה!
-certifi.where = lambda: final_cert
-# ========================================================
-# ========================================================
 from flask import Flask
 from flask_cors import CORS
 from models import db
@@ -127,4 +107,6 @@ def create_app():
 if __name__ == '__main__':
     # יצירת האפליקציה
     app = create_app()
-    app.run(debug=True, port=5000)
+    # מצב debug מופעל רק בפיתוח מקומי, דרך FLASK_DEBUG=1 בקובץ .env
+    debug = os.environ.get('FLASK_DEBUG') == '1'
+    app.run(debug=debug, port=5000)

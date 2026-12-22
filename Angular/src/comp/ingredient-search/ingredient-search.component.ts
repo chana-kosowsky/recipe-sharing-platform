@@ -110,7 +110,6 @@ export class IngredientSearchComponent {
     this.currentIngredient = '';
     this.errorMessage = '';
     
-    console.log('✅ רכיב נוסף:', ingredient);
   }
   
   // =============================
@@ -134,7 +133,6 @@ export class IngredientSearchComponent {
     this.errorMessage = '';
     this.hasSearched = false;
     this.selectedType = null;
-    console.log('🔍 מחפש מתכונים לפי:', this.ingredients);
     
     this.recipeService.searchByIngredients(this.ingredients).subscribe({
       next: (response:any) => {
@@ -143,7 +141,6 @@ export class IngredientSearchComponent {
         this.isSearching = false;
         this.hasSearched = true;
         
-        console.log(`✅ נמצאו ${this.searchResults.length} מתכונים`);
       },
       error: (error: HttpErrorResponse) => {
         console.error('❌ שגיאה בחיפוש:', error);

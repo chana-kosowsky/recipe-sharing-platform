@@ -10,6 +10,7 @@ from flask import Blueprint, request, jsonify, make_response, current_app
 from models import db, User
 from werkzeug.security import generate_password_hash, check_password_hash
 from utils.auth import generate_token, token_required
+from utils.errors import server_error
 import re
 
 # Blueprint נפרד לכל ענייני האימות
@@ -115,8 +116,8 @@ def create_user():
             'user': new_user.to_dict()
         }), 201
 
-    except Exception as e:
-        return jsonify({'error': f'שגיאה ביצירת משתמש: {str(e)}'}), 500
+    except Exception:
+        return server_error('ההרשמה נכשלה. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -159,8 +160,8 @@ def login():
         }), 200)
         return _set_auth_cookie(response, token)
 
-    except Exception as e:
-        return jsonify({'error': f'שגיאה בהתחברות: {str(e)}'}), 500
+    except Exception:
+        return server_error('ההתחברות נכשלה. נסו שוב מאוחר יותר.')
 
 
 # ===================================

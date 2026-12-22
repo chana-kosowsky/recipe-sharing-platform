@@ -25,7 +25,6 @@ export class RatingStarsComponent {
  
 // קולט לחיצה על כוכב,מעדכן את הדירוג ומשדר את האירוע
   onStarClick(star: number): void {
-     console.log('🌟 דירוג נבחר:', this.rating);   
     if (this.readonly) return; 
     this.rating = star;
     this.ratingChange.emit(star);

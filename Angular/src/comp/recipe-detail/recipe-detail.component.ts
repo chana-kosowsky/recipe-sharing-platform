@@ -69,7 +69,6 @@ export class RecipeDetailComponent implements OnInit {
         this.recipe = response.recipe;
         this.isLoading = false;//הנתונים נכנסים למודל
         this.loadUserRating();//קריאה לדירוג המשתמש רק אחרי שהמתכון נטען
-        console.log('✅ נטען מתכון:', this.recipe);      
       },
       error: (err: any) => {//כשל
         this.errorMessage = err.error?.error || 'שגיאה בטעינת המתכון';
@@ -141,7 +140,6 @@ openDeleteModal(): void {
     
     this.recipeService.deleteRecipe(this.recipe.id).subscribe({
       next: (response) => {
-        console.log('✅ מתכון נמחק:', response);
         
         this.successMessage = `המתכון "${this.recipe?.title}" נמחק בהצלחה!`;
         this.closeDeleteModal();

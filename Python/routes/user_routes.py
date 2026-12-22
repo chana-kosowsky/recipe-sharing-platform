@@ -7,6 +7,7 @@ routes/user_routes.py - נתיבי משתמשים
 from flask import Blueprint, jsonify
 from models import db, User, Recipe
 from utils.auth import token_required
+from utils.errors import server_error
 
 user_bp = Blueprint('user_bp', __name__)
 
@@ -42,8 +43,8 @@ def get_user_profile(user_id):
             'recipe_count': recipe_count
         }), 200
 
-    except Exception as e:
-        return jsonify({'error': f'שגיאה: {str(e)}'}), 500
+    except Exception:
+        return server_error('לא הצלחנו לטעון את הפרופיל. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -69,8 +70,8 @@ def get_user_recipes(user_id):
             'username': user.username
         }), 200
 
-    except Exception as e:
-        return jsonify({'error': f'שגיאה: {str(e)}'}), 500
+    except Exception:
+        return server_error('לא הצלחנו לטעון את המתכונים של המשתמש. נסו שוב מאוחר יותר.')
 
 
 # ===================================
@@ -97,6 +98,6 @@ def request_upload_permission(current_user):
             'status': 'pending'
         }), 200
 
-    except Exception as e:
+    except Exception:
         db.session.rollback()
-        return jsonify({'error': f'שגיאה: {str(e)}'}), 500
+        return server_error('לא הצלחנו לשלוח את הבקשה. נסו שוב מאוחר יותר.')
